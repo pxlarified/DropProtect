@@ -1,0 +1,43 @@
+DropProtect contribution-only source license
+
+Copyright (c) 2026 Jan Kramer (pxlarified). All rights reserved.
+
+You may copy, fork, modify, build, and run the DropProtect source code
+solely to prepare, test, submit, or review a contribution to the official
+DropProtect project at https://github.com/pxlarified/DropProtect.
+
+You may share source code through forks, patches, and pull requests only
+as needed for that purpose. Keep this license and all copyright notices
+in copies and forks. A good-faith contribution need not be completed or
+accepted for these permissions to apply.
+
+Any other use requires prior written permission from the copyright holder.
+This includes reusing the code in another project, maintaining an independent
+fork, and distributing builds made from the source.
+
+By intentionally submitting code or other material for inclusion in
+DropProtect, you agree to these terms. You warrant that you own all rights
+in your contribution or have express authority from every rights holder
+to make the assignments and grants below. You also warrant that your
+contribution does not infringe any third party's rights.
+
+Upon submission, you hereby assign to Jan Kramer (pxlarified) all
+transferable rights, title, and interest in your contribution worldwide,
+including all copyrights and other intellectual property rights, for
+their full duration. This assignment applies even if the project does
+not accept your contribution.
+
+Where an assignment is ineffective, you grant Jan Kramer an exclusive,
+worldwide, irrevocable, royalty-free, transferable, and sublicensable
+license for the full duration of those rights to use, copy, modify,
+publish, distribute, sell, and relicense your contribution for any
+purpose. To the fullest extent permitted by law, you waive and agree
+not to assert your moral rights in the contribution.
+
+This license covers the project's source code. It does not restrict use of
+official DropProtect releases or rights granted by applicable law. Third-party
+components remain subject to their own licenses.
+
+The source code is provided "as is", without warranty of any kind. To the
+extent permitted by law, the copyright holders and contributors are not
+liable for damages arising from its use.
