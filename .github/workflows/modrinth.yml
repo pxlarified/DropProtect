@@ -1,0 +1,89 @@
+name: Publish to Modrinth
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: GitHub release tag, e.g. v1.0.1
+        required: true
+        type: string
+      approve:
+        description: I reviewed the edited changelog and approve publishing this release to Modrinth
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: modrinth-${{ inputs.tag }}
+
+jobs:
+  publish:
+    if: >-
+      github.ref == 'refs/heads/main' && github.actor == github.repository_owner &&
+      github.run_attempt == 1 && inputs.approve
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the approved changelog and release JAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ $(git cat-file -t "refs/tags/$TAG") == tag ]]
+          git for-each-ref --format='%(contents)' "refs/tags/$TAG" > original.md
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > release.json
+          approved=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          jq -e --arg approved "$approved" --arg tag "$TAG" \
+            '.tag_name == $tag and .draft == false and .updated_at < $approved' release.json
+          jq -erj '.body' release.json > changelog.md
+          original=$(tr -d '[:space:]' < original.md)
+          edited=$(tr -d '[:space:]' < changelog.md)
+          if [[ -z $original || -z $edited || $original == "$edited" ]]; then
+            echo "::error::Edit and save the GitHub release description before approving."
+            exit 1
+          fi
+
+          jar="dropprotect-${TAG#v}.jar"
+          gh release download "$TAG" --pattern "$jar"
+          digest=$(jq -er --arg jar "$jar" '.assets[] | select(.name == $jar) | .digest' release.json)
+          [[ $digest == "sha256:$(sha256sum "$jar" | cut -d' ' -f1)" ]]
+
+      - name: Upload the approved release
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        shell: bash
+        run: |
+          : "${MODRINTH_TOKEN:?Set the MODRINTH_TOKEN secret in this repository}"
+          api=https://api.modrinth.com/v2
+          auth=(-A "pxlarified/DropProtect/$TAG" -H "Authorization: $MODRINTH_TOKEN")
+          project=$(curl -fsS "${auth[@]}" "$api/project/dropprotect" | jq -er .id)
+          version=${TAG#v}
+          jar="dropprotect-$version.jar"
+          curl -fsS "${auth[@]}" "$api/project/$project/version" > versions.json
+          exists=$(jq --arg version "$version" 'any(.[]; .version_number == $version)' versions.json)
+          if [[ $exists == true ]]; then
+            echo "Modrinth already has $TAG"
+            exit 0
+          fi
+
+          minecraft=$(unzip -p "$jar" fabric.mod.json | jq -er .depends.minecraft)
+          jq -n --arg id "$project" --arg version "$version" --arg minecraft "$minecraft" \
+            --rawfile notes changelog.md '{
+              project_id: $id, name: ("DropProtect " + $version), version_number: $version,
+              changelog: $notes, version_type: "release", featured: false,
+              loaders: ["fabric"], game_versions: [$minecraft], environment: "client_only",
+              dependencies: [{project_id: "P7dR8mSH", dependency_type: "required"}],
+              file_parts: ["jar"], primary_file: "jar"
+            }' > data.json
+          curl --fail-with-body -sS "${auth[@]}" "$api/version" \
+            -F 'data=<data.json;type=application/json' -F "jar=@$jar"

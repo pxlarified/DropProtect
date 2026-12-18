@@ -1,0 +1,102 @@
+name: Release DropProtect
+
+on:
+  push:
+    branches: [main]
+    paths: [gradle.properties]
+
+concurrency:
+  group: dropprotect-releases
+  queue: max
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event.before != '0000000000000000000000000000000000000000'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check for a version bump
+        id: bump
+        env:
+          BEFORE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          if ! git cat-file -e "$BEFORE:gradle.properties"; then exit 0; fi
+          previous=$(git show "$BEFORE:gradle.properties" | sed -n 's/^version=//p')
+          version=$(sed -n 's/^version=//p' gradle.properties)
+          format='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          if [[ ! $previous =~ $format || ! $version =~ $format ]]; then
+            echo "::error::Expected version=MAJOR.MINOR.PATCH in gradle.properties"
+            exit 1
+          fi
+          if dpkg --compare-versions "$version" gt "$previous"; then
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@v5
+        if: steps.bump.outputs.version
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+      - if: steps.bump.outputs.version
+        run: ./gradlew build
+      - uses: actions/upload-artifact@v7
+        if: steps.bump.outputs.version
+        with:
+          name: dropprotect
+          path: build/libs/dropprotect-${{ steps.bump.outputs.version }}.jar
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: needs.build.outputs.version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: dropprotect
+      - name: Publish the JAR and generated notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        shell: bash
+        run: |
+          tag="v$VERSION"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            # A retry can resume after the tag was pushed.
+            [[ $(git rev-parse "$tag^{commit}") == "$GITHUB_SHA" ]]
+            if gh release view "$tag" --json isDraft > release.json 2>/dev/null; then
+              if jq -e '.isDraft' release.json; then
+                echo "::error::A draft already exists for $tag. Check its assets before publishing."
+                exit 1
+              fi
+              exit 0
+            fi
+          else
+            last=$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // empty')
+            git log --format='- %s (%h)%n%w(0,2,2)%b' "${last:+$last..}HEAD" -- > changes.md
+            git tag -a "$tag" -F changes.md
+            git push origin "refs/tags/$tag"
+          fi
+          # The annotated tag keeps the original text after the release is edited.
+          git for-each-ref --format='%(contents)' "refs/tags/$tag" > notes.md
+          gh release create "$tag" "dropprotect-$VERSION.jar" --verify-tag \
+            --title "DropProtect $VERSION" --notes-file notes.md

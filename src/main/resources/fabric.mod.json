@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "dropprotect",
+  "version": "${version}",
+  "name": "DropProtect",
+  "description": "Choose which items to protect from accidental hotbar drops.",
+  "environment": "client",
+  "entrypoints": { "client": ["com.pxlarified.dropprotect.DropProtectClient"] },
+  "mixins": ["dropprotect.mixins.json"],
+  "depends": {
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*"
+  }
+}

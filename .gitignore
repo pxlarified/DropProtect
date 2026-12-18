@@ -1,0 +1,8 @@
+# Build output
+.gradle/
+build/
+*.jar
+!/gradle/wrapper/gradle-wrapper.jar
+
+# Local runtime
+run/
