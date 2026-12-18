@@ -10,8 +10,10 @@
 - Configure protected items in a menu.
 - Protects configured items from being dropped (unless the item is dropped from the inventory).
 
-<img src="https://github.com/pxlarified/DropProtect/blob/main/docs/images/item-selection.png?raw=true" alt="Protection screen" width="400">
-<img src="https://github.com/pxlarified/DropProtect/blob/main/docs/images/protected-items.png?raw=true" alt="Protected items" width="400">
+<p align="center">
+  <img src="https://github.com/pxlarified/DropProtect/blob/main/docs/images/item-selection.png?raw=true" alt="Protection screen" width="49%">
+  <img src="https://github.com/pxlarified/DropProtect/blob/main/docs/images/protected-items.png?raw=true" alt="Protected items" width="49%">
+</p>
 
 ## Installation
 
