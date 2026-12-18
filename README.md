@@ -21,8 +21,10 @@ Press **K** to search by name or item ID. Click an item to toggle protection. Gr
 
 ## Building and releasing
 
+### Building
 With JDK 25, run `./gradlew build` or `gradlew.bat build` on Windows. The JAR goes to `build/libs/`.
 
+### Releasing
 1. Increase `version` in [gradle.properties](gradle.properties) and push to `main`. GitHub publishes the JAR with a changelog generated from commits.
 2. Edit the GitHub release description for players and save it.
 3. Open [Publish to Modrinth](https://github.com/pxlarified/DropProtect/actions/workflows/modrinth.yml) on `main`, enter the tag (e.g. `v1.0.1`), check the approval box and run the workflow. Only the repository owner can publish. Empty or unchanged descriptions fail the check.
