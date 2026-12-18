@@ -32,6 +32,6 @@ With JDK 25, run `./gradlew build` or `gradlew.bat build` on Windows. The JAR go
 ### Releasing
 1. Increase `version` in [gradle.properties](gradle.properties) and push to `main`. GitHub publishes the JAR with a changelog generated from commits.
 2. Edit the latest GitHub release description for players and save it. Keep the **Publish latest to Modrinth** button. The workflow removes it from the Modrinth changelog.
-3. Click the button to open [Publish to Modrinth](https://github.com/pxlarified/DropProtect/actions/workflows/modrinth.yml). Select **Run workflow** on `main`, check the approval box and run the workflow. It selects the latest published GitHub release automatically. Only the repository owner can publish. Empty or unchanged descriptions fail the check.
+3. Click the button to open [Publish to Modrinth](https://github.com/pxlarified/DropProtect/actions/workflows/modrinth.yml). Click **Run workflow** on `main` to publish the latest GitHub release. Only the repository owner can publish. Empty or unchanged descriptions fail the check.
 
 Before the first upload, create the `dropprotect` project on Modrinth and add a [token](https://modrinth.com/settings/pats) with project read, version read and version create permissions as the GitHub Actions secret `MODRINTH_TOKEN`.
