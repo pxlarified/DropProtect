@@ -3,12 +3,8 @@ name: Publish to Modrinth
 on:
   workflow_dispatch:
     inputs:
-      tag:
-        description: GitHub release tag, e.g. v1.0.1
-        required: true
-        type: string
       approve:
-        description: I reviewed the edited changelog and approve publishing this release to Modrinth
+        description: I reviewed the edited changelog and approve publishing the latest GitHub release to Modrinth
         type: boolean
         default: false
 
@@ -17,7 +13,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: modrinth-${{ inputs.tag }}
+  group: modrinth
 
 jobs:
   publish:
@@ -26,8 +22,6 @@ jobs:
       github.run_attempt == 1 && inputs.approve
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    env:
-      TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -38,13 +32,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > release.json
+          TAG=$(jq -er .tag_name release.json)
           [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ $(git cat-file -t "refs/tags/$TAG") == tag ]]
           git for-each-ref --format='%(contents)' "refs/tags/$TAG" > original.md
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > release.json
           approved=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
-          jq -e --arg approved "$approved" --arg tag "$TAG" \
-            '.tag_name == $tag and .draft == false and .updated_at < $approved' release.json
+          jq -e --arg approved "$approved" \
+            '.published_at < $approved and .updated_at < $approved' release.json
           jq -erj '.body' release.json > changelog.md
           # Exclude the GitHub button from both the edit check and the Modrinth changelog.
           sed -i '/^\[!\[Publish to Modrinth\]/d' changelog.md
@@ -59,6 +54,7 @@ jobs:
           gh release download "$TAG" --pattern "$jar"
           digest=$(jq -er --arg jar "$jar" '.assets[] | select(.name == $jar) | .digest' release.json)
           [[ $digest == "sha256:$(sha256sum "$jar" | cut -d' ' -f1)" ]]
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
 
       - name: Upload the approved release
         env:

@@ -99,7 +99,7 @@ jobs:
           # The annotated tag keeps the original text after the release is edited.
           git for-each-ref --format='%(contents)' "refs/tags/$tag" > notes.md
           workflow="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/modrinth.yml"
-          badge="https://img.shields.io/badge/Publish%20$tag%20to%20Modrinth-1b2838?style=for-the-badge&logo=modrinth&logoColor=1bd96a"
+          badge="https://img.shields.io/badge/Publish%20latest%20to%20Modrinth-1b2838?style=flat&logo=modrinth&logoColor=1bd96a"
           printf '\n[![Publish to Modrinth](%s)](%s)\n' "$badge" "$workflow" >> notes.md
           gh release create "$tag" "dropprotect-$VERSION.jar" --verify-tag \
             --title "DropProtect $tag" --notes-file notes.md
