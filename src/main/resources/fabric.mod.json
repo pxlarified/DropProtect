@@ -3,7 +3,6 @@
   "id": "dropprotect",
   "version": "${version}",
   "name": "DropProtect",
-  "icon": "assets/dropprotect/icon.png",
   "description": "Choose which items to protect from accidental hotbar drops.",
   "environment": "client",
   "entrypoints": { "client": ["com.pxlarified.dropprotect.DropProtectClient"] },

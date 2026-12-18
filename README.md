@@ -1,8 +1,4 @@
-<h1 align="center">
-  <img src="src/main/resources/assets/dropprotect/icon.png" width="84" alt="">
-  <br>
-  DropProtect
-</h1>
+<h1 align="center">DropProtect</h1>
 
 <h4 align="center">Prevent accidental hotbar drops in Minecraft Java Edition.</h4>
 
