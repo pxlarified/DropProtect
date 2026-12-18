@@ -13,6 +13,11 @@ Install Fabric Loader 0.20.1 or newer for Minecraft 26.3. Put [DropProtect](http
 
 Press **K** to search by name or item ID. Click an item to toggle protection. Green marks protected items. Select **Protected** to review your list.
 
+<p align="center">
+  <img src="docs/images/item-selection.png" width="50%" alt="Item protection menu with a search box and a grid of items">
+  <img src="docs/images/protected-items.png" width="46%" alt="Protected diamond tools and armor highlighted in green">
+</p>
+
 **Q** and **Ctrl+Q** now skip protected item types in every hotbar slot. To drop one on purpose, open your inventory. DropProtect saves your choices across worlds and servers in `config/dropprotect.txt` and imports existing mizius (old name) selections on first launch.
 
 ## Building and releasing
