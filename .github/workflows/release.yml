@@ -99,4 +99,4 @@ jobs:
           # The annotated tag keeps the original text after the release is edited.
           git for-each-ref --format='%(contents)' "refs/tags/$tag" > notes.md
           gh release create "$tag" "dropprotect-$VERSION.jar" --verify-tag \
-            --title "DropProtect $VERSION" --notes-file notes.md
+            --title "DropProtect $tag" --notes-file notes.md

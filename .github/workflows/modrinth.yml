@@ -79,7 +79,7 @@ jobs:
           minecraft=$(unzip -p "$jar" fabric.mod.json | jq -er .depends.minecraft)
           jq -n --arg id "$project" --arg version "$version" --arg minecraft "$minecraft" \
             --rawfile notes changelog.md '{
-              project_id: $id, name: ("DropProtect " + $version), version_number: $version,
+              project_id: $id, name: ("DropProtect v" + $version), version_number: $version,
               changelog: $notes, version_type: "release", featured: false,
               loaders: ["fabric"], game_versions: [$minecraft], environment: "client_only",
               dependencies: [{project_id: "P7dR8mSH", dependency_type: "required"}],
