@@ -46,6 +46,8 @@ jobs:
           jq -e --arg approved "$approved" --arg tag "$TAG" \
             '.tag_name == $tag and .draft == false and .updated_at < $approved' release.json
           jq -erj '.body' release.json > changelog.md
+          # Exclude the GitHub button from both the edit check and the Modrinth changelog.
+          sed -i '/^\[!\[Publish to Modrinth\]/d' changelog.md
           original=$(tr -d '[:space:]' < original.md)
           edited=$(tr -d '[:space:]' < changelog.md)
           if [[ -z $original || -z $edited || $original == "$edited" ]]; then
@@ -76,12 +78,12 @@ jobs:
             exit 0
           fi
 
-          minecraft=$(unzip -p "$jar" fabric.mod.json | jq -er .depends.minecraft)
-          jq -n --arg id "$project" --arg version "$version" --arg minecraft "$minecraft" \
+          minecraft=$(unzip -p "$jar" fabric.mod.json | jq -ec .depends.minecraft)
+          jq -n --arg id "$project" --arg version "$version" --argjson minecraft "$minecraft" \
             --rawfile notes changelog.md '{
               project_id: $id, name: ("DropProtect v" + $version), version_number: $version,
               changelog: $notes, version_type: "release", featured: false,
-              loaders: ["fabric"], game_versions: [$minecraft], environment: "client_only",
+              loaders: ["fabric"], game_versions: ([$minecraft] | flatten), environment: "client_only",
               dependencies: [{project_id: "P7dR8mSH", dependency_type: "required"}],
               file_parts: ["jar"], primary_file: "jar"
             }' > data.json

@@ -101,19 +101,19 @@ final class ProtectionScreen extends Screen {
         previous.active = page > 0;
         next.active = page < lastPage();
         for (int i = 0; i < slots.length; i++) {
-            slots[i].visible = page * PAGE_SIZE + i < matches.size();
+            slots[i].setVisible(page * PAGE_SIZE + i < matches.size());
         }
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         int center = width / 2;
         graphics.centeredText(font, title, center, height / 2 - 110, 0xFFFFFFFF);
         graphics.centeredText(font, "Click to toggle. Green means protected.", center, height / 2 - 98, 0xFFAAAAAA);
         graphics.centeredText(font, (page + 1) + " / " + (lastPage() + 1), center - 53, height / 2 + 64, 0xFFFFFFFF);
         if (matches.isEmpty()) graphics.centeredText(font, "No items", center, height / 2, 0xFFFFFFFF);
-        for (int i = 0; i < slots.length && slots[i].visible; i++) {
+        for (int i = 0; i < slots.length && slots[i].isVisible(); i++) {
             Button slot = slots[i];
             ItemStack stack = stackAt(i);
             int x = slot.getX();
@@ -123,7 +123,7 @@ final class ProtectionScreen extends Screen {
                 graphics.fill(x + 2, y + 17, x + 18, y + 19, 0xFF55FF55);
             }
             graphics.item(stack, x + 2, y + 2);
-            if (slot.isHovered()) graphics.setTooltipForNextFrame(font, stack, mouseX, mouseY);
+            if (slot.isHovered()) graphics.setTooltipForNextFrame(font, stack, graphics.mouseX(), graphics.mouseY());
         }
     }
 }

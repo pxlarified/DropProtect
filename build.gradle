@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.17.12'
+    id 'net.fabricmc.fabric-loom' version '1.20.2'
 }
 
 group = 'com.pxlarified'
@@ -10,9 +10,9 @@ repositories {
 }
 
 dependencies {
-    minecraft 'com.mojang:minecraft:26.3'
+    minecraft 'com.mojang:minecraft:26.4'
     implementation 'net.fabricmc:fabric-loader:0.20.1'
-    implementation 'net.fabricmc.fabric-api:fabric-api:0.166.2+26.3'
+    implementation 'net.fabricmc.fabric-api:fabric-api:0.169.4+26.4'
 }
 
 java {
