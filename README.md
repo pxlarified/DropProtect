@@ -6,14 +6,15 @@
   <img alt="Java 25" src="https://img.shields.io/badge/Java-25-ED7624?style=flat-square">
 </p>
 
-## Features
-- Configure protected items in a menu.
-- Protects configured items from being dropped (unless the item is dropped from the inventory).
+## Hotbar protection
+
+Choose which items to protect across all hotbar slots. Pressing **Q** drops a golden apple in this example, but the protected diamond pickaxe stays in hand.
 
 <p align="center">
-  <img src="https://github.com/pxlarified/DropProtect/blob/main/docs/images/item-selection.png?raw=true" alt="Protection screen" width="49%">
-  <img src="https://github.com/pxlarified/DropProtect/blob/main/docs/images/protected-items.png?raw=true" alt="Protected items" width="49%">
+  <img src="docs/images/hotbar-drop-comparison.gif" alt="Q drops a golden apple from a stack of eight. The protected diamond pickaxe stays in the first slot after two presses of Q." width="800">
 </p>
+
+DropProtect blocks both **Q** and **Ctrl+Q** for protected items. To drop one on purpose, open your inventory.
 
 ## Installation
 
@@ -22,8 +23,19 @@ Install Fabric Loader 0.20.1 or newer for Minecraft 26.4 or 26.4.1. Put [DropPro
 For Minecraft 26.3, use [DropProtect v1.0.1](https://github.com/pxlarified/DropProtect/releases/tag/v1.0.1).
 
 ## Usage
-Press **K** to search by name or item ID. Click an item to toggle protection. Green marks protected items. Select **Protected** to review your list.
-**Q** and **Ctrl+Q** now skip protected item types in every hotbar slot. To drop one on purpose, open your inventory.
+
+Press **K** to open the menu. Search by name or item ID, then click an item to toggle protection.
+
+<p align="center">
+  <img src="docs/images/protect-and-filter.gif" alt="Searching for diamond, protecting four items, and filtering the catalog to show those items" width="600">
+</p>
+
+Green slots mark protected items. Click **All items** to switch to the **Protected** view and review your list.
+
+<p align="center">
+  <img src="docs/images/item-selection.png" alt="Diamond search results with the axe, pickaxe, shovel, and sword highlighted in green" width="49%">
+  <img src="docs/images/protected-items.png" alt="The Protected view with the four selected diamond items" width="49%">
+</p>
 
 ## Development
 ### Building
