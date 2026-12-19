@@ -120,7 +120,6 @@ final class ProtectionScreen extends Screen {
             int y = slot.getY();
             if (DropProtectClient.isProtected(stack.getItem())) {
                 graphics.fill(x + 1, y + 1, x + 19, y + 19, 0xAA208830);
-                graphics.fill(x + 2, y + 17, x + 18, y + 19, 0xFF55FF55);
             }
             graphics.item(stack, x + 2, y + 2);
             if (slot.isHovered()) graphics.setTooltipForNextFrame(font, stack, graphics.mouseX(), graphics.mouseY());
