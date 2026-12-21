@@ -6,11 +6,11 @@
   "icon": "assets/dropprotect/icon.png",
   "description": "Choose which items to protect from accidental hotbar drops.",
   "environment": "client",
-  "entrypoints": { "client": ["com.pxlarified.dropprotect.DropProtectClient"] },
-  "mixins": ["dropprotect.mixins.json"],
+  "jars": ${jars},
   "depends": {
-    "minecraft": "${minecraft}",
-    "java": ">=${javaVersion}",
+    "dropprotect_client": "*",
+    "minecraft": ["${minecraft}"],
+    "java": ">=21",
     "fabricloader": ">=0.20.1",
     "fabric-api": "*"
   }

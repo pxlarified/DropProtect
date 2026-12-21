@@ -1,49 +1,72 @@
 plugins {
+    id 'java'
     id 'net.fabricmc.fabric-loom' version '1.20.2' apply false
 }
 
-def mc = providers.gradleProperty('mc').getOrElse('26.4')
 def targets = [
-    '1.21.11': [api: '0.141.7', sources: ['1.21.11', 'playerDrop']],
-    '26.1.2' : [api: '0.155.5', sources: ['26.1-26.3', '26.1.2', 'playerDrop']],
+    '1.21.11': [api: '0.141.7', sources: ['playerDrop']],
+    '26.1.2' : [api: '0.155.5', sources: ['26.1-26.3', 'playerDrop']],
     '26.2'   : [api: '0.161.2', sources: ['26.1-26.3', 'guiScreen', 'playerDrop']],
     '26.3'   : [api: '0.169.4', sources: ['26.1-26.3', 'guiScreen', 'gameModeDrop']],
-    '26.4'   : [api: '0.169.4', sources: ['26.4', 'guiScreen', 'gameModeDrop']]
+    '26.4'   : [api: '0.169.4', sources: ['guiScreen', 'gameModeDrop'], patches: ['26.4.1']]
 ]
-def target = targets[mc]
-if (!target) throw new GradleException("Unsupported Minecraft version $mc")
 
-def remap = mc == '1.21.11'
-apply plugin: remap ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
-
-group = 'com.pxlarified'
-base.archivesName = "dropprotect-mc${mc}"
-
-repositories {
-    maven { url = 'https://maven.fabricmc.net/' }
-    mavenCentral()
+allprojects {
+    group = 'com.pxlarified'
+    version = rootProject.version
 }
 
-dependencies {
-    minecraft "com.mojang:minecraft:$mc"
-    if (remap) mappings loom.officialMojangMappings()
-    def scope = remap ? 'modImplementation' : 'implementation'
-    add(scope, 'net.fabricmc:fabric-loader:0.20.1')
-    add(scope, "net.fabricmc.fabric-api:fabric-api:${target.api}+$mc")
+// Only the nested client matching the running game should load Minecraft classes.
+sourceSets.main.java.setSrcDirs([])
+def supported = []
+def nested = []
+
+subprojects {
+    def mc = project.name
+    def target = targets[mc]
+    def versions = [mc] + (target.patches ?: [])
+    supported.addAll(versions)
+    def remap = mc == '1.21.11'
+    apply plugin: remap ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        mavenCentral()
+    }
+
+    dependencies {
+        minecraft "com.mojang:minecraft:$mc"
+        if (remap) mappings loom.officialMojangMappings()
+        def scope = remap ? 'modImplementation' : 'implementation'
+        add(scope, 'net.fabricmc:fabric-loader:0.20.1')
+        add(scope, "net.fabricmc.fabric-api:fabric-api:${target.api}+$mc")
+    }
+
+    sourceSets.main {
+        java.srcDirs = ['main', mc, *target.sources].collect { rootProject.file("src/$it/java") }
+        resources.srcDirs = [rootProject.file('src/variant/resources')]
+    }
+
+    java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+    def javaVersion = remap ? 21 : 25
+    tasks.withType(JavaCompile).configureEach { options.release = javaVersion }
+
+    processResources {
+        def metadata = [version: project.version, mc: mc, javaVersion: javaVersion,
+                        minecraft: versions.join('","')]
+        inputs.properties(metadata)
+        filesMatching('*.json') { expand(metadata) }
+    }
+
+    def artifact = tasks.named(remap ? 'remapJar' : 'jar')
+    rootProject.tasks.named('jar') {
+        from(artifact) { into 'META-INF/jars' }
+    }
+    nested.add([file: "META-INF/jars/${artifact.get().archiveFileName.get()}"])
 }
-
-target.sources.each { sourceSets.main.java.srcDir "src/$it/java" }
-
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
-def javaVersion = remap ? 21 : 25
-tasks.withType(JavaCompile).configureEach { options.release = javaVersion }
 
 processResources {
-    def metadata = [version: project.version, javaVersion: javaVersion,
-                    minecraft: groovy.json.JsonOutput.toJson(mc == '26.4' ? [mc, '26.4.1'] : [mc])]
+    def metadata = [version: project.version, minecraft: supported.join('","'), jars: groovy.json.JsonOutput.toJson(nested)]
     inputs.properties(metadata)
-    filesMatching(['fabric.mod.json', 'dropprotect.mixins.json']) {
-        filter { line -> line.replace('"${minecraft}"', metadata.minecraft) }
-        expand(metadata)
-    }
+    filesMatching('fabric.mod.json') { expand(metadata) }
 }

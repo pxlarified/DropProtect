@@ -22,7 +22,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify the edited changelog and release JARs
+      - name: Verify the edited changelog and release JAR
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -45,11 +45,10 @@ jobs:
             exit 1
           fi
 
-          gh release download "$TAG" --pattern "dropprotect-mc*-${TAG#v}.jar"
-          for jar in dropprotect-mc*-"${TAG#v}.jar"; do
-            digest=$(jq -er --arg jar "$jar" '.assets[] | select(.name == $jar) | .digest' release.json)
-            [[ $digest == "sha256:$(sha256sum "$jar" | cut -d' ' -f1)" ]]
-          done
+          jar="dropprotect-${TAG#v}.jar"
+          gh release download "$TAG" --pattern "$jar"
+          digest=$(jq -er --arg jar "$jar" '.assets[] | select(.name == $jar) | .digest' release.json)
+          [[ $digest == "sha256:$(sha256sum "$jar" | cut -d' ' -f1)" ]]
           echo "TAG=$TAG" >> "$GITHUB_ENV"
 
       - name: Upload the verified release
@@ -61,26 +60,23 @@ jobs:
           api=https://api.modrinth.com/v2
           auth=(-A "pxlarified/DropProtect/$TAG" -H "Authorization: $MODRINTH_TOKEN")
           project=$(curl -fsS "${auth[@]}" "$api/project/dropprotect" | jq -er .id)
+          version=${TAG#v}
+          jar="dropprotect-$version.jar"
           curl -fsS "${auth[@]}" "$api/project/$project/version" > versions.json
-          for jar in dropprotect-mc*-"${TAG#v}.jar"; do
-            mc=${jar#dropprotect-mc}
-            mc=${mc%-${TAG#v}.jar}
-            version="${TAG#v}+mc$mc"
-            exists=$(jq --arg version "$version" 'any(.[]; .version_number == $version)' versions.json)
-            if [[ $exists == true ]]; then
-              echo "Modrinth already has $version"
-              continue
-            fi
+          exists=$(jq --arg version "$version" 'any(.[]; .version_number == $version)' versions.json)
+          if [[ $exists == true ]]; then
+            echo "Modrinth already has $TAG"
+            exit 0
+          fi
 
-            minecraft=$(unzip -p "$jar" fabric.mod.json | jq -ec .depends.minecraft)
-            jq -n --arg id "$project" --arg version "$version" --argjson minecraft "$minecraft" \
-              --rawfile notes changelog.md '{
-                project_id: $id, name: ("DropProtect v" + $version), version_number: $version,
-                changelog: $notes, version_type: "release", featured: false,
-                loaders: ["fabric"], game_versions: ([$minecraft] | flatten), environment: "client_only",
-                dependencies: [{project_id: "P7dR8mSH", dependency_type: "required"}],
-                file_parts: ["jar"], primary_file: "jar"
-              }' > data.json
-            curl --fail-with-body -sS "${auth[@]}" "$api/version" \
-              -F 'data=<data.json;type=application/json' -F "jar=@$jar"
-          done
+          minecraft=$(unzip -p "$jar" fabric.mod.json | jq -ec .depends.minecraft)
+          jq -n --arg id "$project" --arg version "$version" --argjson minecraft "$minecraft" \
+            --rawfile notes changelog.md '{
+              project_id: $id, name: ("DropProtect v" + $version), version_number: $version,
+              changelog: $notes, version_type: "release", featured: false,
+              loaders: ["fabric"], game_versions: ([$minecraft] | flatten), environment: "client_only",
+              dependencies: [{project_id: "P7dR8mSH", dependency_type: "required"}],
+              file_parts: ["jar"], primary_file: "jar"
+            }' > data.json
+          curl --fail-with-body -sS "${auth[@]}" "$api/version" \
+            -F 'data=<data.json;type=application/json' -F "jar=@$jar"

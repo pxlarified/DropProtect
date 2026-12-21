@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "dropprotect_client",
+  "version": "${version}-mc.${mc}",
+  "name": "DropProtect client for Minecraft ${mc}",
+  "environment": "client",
+  "entrypoints": { "client": ["com.pxlarified.dropprotect.DropProtectClient"] },
+  "mixins": ["dropprotect.mixins.json"],
+  "depends": {
+    "minecraft": ["${minecraft}"],
+    "java": ">=${javaVersion}"
+  }
+}
