@@ -49,12 +49,16 @@ jobs:
           java-version: '25'
           cache: gradle
       - if: steps.bump.outputs.version
-        run: ./gradlew build
+        run: |
+          for mc in 1.21.11 26.1.2 26.2 26.3 26.4; do
+            ./gradlew build -Pmc="$mc"
+            test -f "build/libs/dropprotect-mc$mc-${{ steps.bump.outputs.version }}.jar"
+          done
       - uses: actions/upload-artifact@v7
         if: steps.bump.outputs.version
         with:
           name: dropprotect
-          path: build/libs/dropprotect-${{ steps.bump.outputs.version }}.jar
+          path: build/libs/dropprotect-mc*-${{ steps.bump.outputs.version }}.jar
           if-no-files-found: error
 
   release:
@@ -101,5 +105,5 @@ jobs:
           workflow="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/modrinth.yml"
           badge="https://img.shields.io/badge/Publish%20latest%20to%20Modrinth-1b2838?style=flat&logo=modrinth&logoColor=1bd96a"
           printf '\n[![Publish to Modrinth](%s)](%s)\n' "$badge" "$workflow" >> notes.md
-          gh release create "$tag" "dropprotect-$VERSION.jar" --verify-tag \
+          gh release create "$tag" dropprotect-mc*-"$VERSION.jar" --verify-tag \
             --title "DropProtect $tag" --notes-file notes.md

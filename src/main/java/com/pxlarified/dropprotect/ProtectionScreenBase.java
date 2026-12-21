@@ -1,6 +1,5 @@
 package com.pxlarified.dropprotect;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -13,10 +12,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-final class ProtectionScreen extends Screen {
+abstract class ProtectionScreenBase extends Screen {
     private static final int COLUMNS = 10;
     private static final int PAGE_SIZE = COLUMNS * 5;
-    private final Button[] slots = new Button[PAGE_SIZE];
+    final Button[] slots = new Button[PAGE_SIZE];
     private final List<ItemStack> items = BuiltInRegistries.ITEM.stream()
             .map(item -> item.getDefaultInstance())
             .filter(stack -> !stack.isEmpty())
@@ -29,7 +28,7 @@ final class ProtectionScreen extends Screen {
     private Button previous;
     private Button next;
 
-    ProtectionScreen() {
+    ProtectionScreenBase() {
         super(Component.literal("Item protection"));
     }
 
@@ -88,7 +87,7 @@ final class ProtectionScreen extends Screen {
         refresh();
     }
 
-    private ItemStack stackAt(int index) {
+    final ItemStack stackAt(int index) {
         return matches.get(page * PAGE_SIZE + index);
     }
 
@@ -101,28 +100,17 @@ final class ProtectionScreen extends Screen {
         previous.active = page > 0;
         next.active = page < lastPage();
         for (int i = 0; i < slots.length; i++) {
-            slots[i].setVisible(page * PAGE_SIZE + i < matches.size());
+            setVisible(slots[i], page * PAGE_SIZE + i < matches.size());
         }
     }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics) {
-        super.extractRenderState(graphics);
-        int center = width / 2;
-        graphics.centeredText(font, title, center, height / 2 - 110, 0xFFFFFFFF);
-        graphics.centeredText(font, "Click to toggle. Green means protected.", center, height / 2 - 98, 0xFFAAAAAA);
-        graphics.centeredText(font, (page + 1) + " / " + (lastPage() + 1), center - 53, height / 2 + 64, 0xFFFFFFFF);
-        if (matches.isEmpty()) graphics.centeredText(font, "No items", center, height / 2, 0xFFFFFFFF);
-        for (int i = 0; i < slots.length && slots[i].isVisible(); i++) {
-            Button slot = slots[i];
-            ItemStack stack = stackAt(i);
-            int x = slot.getX();
-            int y = slot.getY();
-            if (DropProtectClient.isProtected(stack.getItem())) {
-                graphics.fill(x + 1, y + 1, x + 19, y + 19, 0xAA208830);
-            }
-            graphics.item(stack, x + 2, y + 2);
-            if (slot.isHovered()) graphics.setTooltipForNextFrame(font, stack, graphics.mouseX(), graphics.mouseY());
-        }
+    abstract void setVisible(Button slot, boolean visible);
+
+    final String pageLabel() {
+        return (page + 1) + " / " + (lastPage() + 1);
+    }
+
+    final int visibleSlots() {
+        return Math.min(PAGE_SIZE, matches.size() - page * PAGE_SIZE);
     }
 }
