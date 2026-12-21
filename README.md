@@ -18,15 +18,14 @@ DropProtect blocks both **Q** and **Ctrl+Q** for protected items. To drop one on
 
 ## Installation
 
-Install Fabric Loader 0.20.1 or newer. Put [Fabric API](https://modrinth.com/mod/fabric-api) and one [DropProtect JAR](https://github.com/pxlarified/DropProtect/releases/latest) for your Minecraft version in your client's `mods` folder.
+The same [DropProtect JAR](https://github.com/pxlarified/DropProtect/releases/latest) works on all supported Minecraft versions.
 
-| Minecraft | DropProtect file name starts with | Java |
-| --- | --- | --- |
-| 1.21.11 | `dropprotect-mc1.21.11-` | 21 |
-| 26.1.2 | `dropprotect-mc26.1.2-` | 25 |
-| 26.2 | `dropprotect-mc26.2-` | 25 |
-| 26.3 | `dropprotect-mc26.3-` | 25 |
-| 26.4 and 26.4.1 | `dropprotect-mc26.4-` | 25 |
+| Minecraft | Java |
+| --- | --- |
+| 1.21.11 | 21 |
+| 26.1.2, 26.2, 26.3, 26.4 and 26.4.1 | 25 |
+
+Install Fabric Loader 0.20.1 or newer. Put DropProtect and the [Fabric API](https://modrinth.com/mod/fabric-api) for your Minecraft version in your client's `mods` folder.
 
 ## Usage
 
@@ -45,7 +44,7 @@ Green slots mark protected items. Click **All items** to switch to the **Protect
 
 ## Development
 ### Building
-With JDK 25, run `./gradlew build` or `gradlew.bat build` on Windows. The default build targets 26.4 and 26.4.1. For another version, pass its Minecraft version, for example `./gradlew build -Pmc=1.21.11`. The JAR goes to `build/libs/`.
+With JDK 25, run `./gradlew build` or `gradlew.bat build` on Windows. Use the single JAR in `build/libs/`. Fabric loads the matching client code for your Minecraft version.
 
 ### Releasing
 1. Increase `version` in [gradle.properties](gradle.properties) and push to `main`. GitHub publishes the JAR with a changelog generated from commits.

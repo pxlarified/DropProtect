@@ -7,3 +7,8 @@ pluginManagement {
 }
 
 rootProject.name = 'dropprotect'
+
+for (mc in ['1.21.11', '26.1.2', '26.2', '26.3', '26.4']) {
+    include mc
+    project(":$mc").projectDir = file("src/$mc")
+}
