@@ -9,8 +9,8 @@
   "entrypoints": { "client": ["com.pxlarified.dropprotect.DropProtectClient"] },
   "mixins": ["dropprotect.mixins.json"],
   "depends": {
-    "minecraft": ["26.4", "26.4.1"],
-    "java": ">=25",
+    "minecraft": "${minecraft}",
+    "java": ">=${javaVersion}",
     "fabricloader": ">=0.20.1",
     "fabric-api": "*"
   }

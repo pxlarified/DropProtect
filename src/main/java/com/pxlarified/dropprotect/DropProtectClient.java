@@ -1,12 +1,8 @@
 package com.pxlarified.dropprotect;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 
@@ -30,13 +26,7 @@ public final class DropProtectClient implements ClientModInitializer {
             LogUtils.getLogger().error("Could not load protected items", e);
         }
 
-        KeyMapping open = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.dropprotect.protection", InputConstants.KEY_K, KeyMapping.Category.INVENTORY));
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (open.consumeClick()) {
-                if (client.gui.screen() == null && client.player != null) client.gui.setScreen(new ProtectionScreen());
-            }
-        });
+        ProtectionKey.register();
     }
 
     public static boolean isProtected(Item item) {
